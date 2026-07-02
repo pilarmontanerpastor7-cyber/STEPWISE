@@ -1,0 +1,307 @@
+Results Stepwise
+
+rint(colinealidad)
+    sistema                              var1                            var2 correlacion
+1    Secano                 EVI_Secano_Reposo              NDVI_Secano_Reposo   0.9425158
+2    Secano             PDSI_Secano_Brotacion             PDSI_Secano_Engorde   0.9258962
+3    Secano             PDSI_Secano_Brotacion   PDSI_Secano_Floracion_Cuajado   0.9367833
+4    Secano             PDSI_Secano_Brotacion  PDSI_Secano_Iniciacion_Febrero   0.9349664
+5    Secano             PDSI_Secano_Brotacion         PDSI_Secano_Recarga_SON   0.8124071
+6    Secano             PDSI_Secano_Brotacion              PDSI_Secano_Reposo   0.9203884
+7    Secano             PDSI_Secano_Brotacion      PPT_Secano_Panhidro_SepAgo   0.9050216
+8    Secano               PDSI_Secano_Engorde   PDSI_Secano_Floracion_Cuajado   0.9954690
+9    Secano               PDSI_Secano_Engorde         PDSI_Secano_Recarga_SON   0.8898206
+10   Secano               PDSI_Secano_Engorde      PPT_Secano_Panhidro_SepAgo   0.9345845
+11   Secano     PDSI_Secano_Floracion_Cuajado         PDSI_Secano_Recarga_SON   0.8741391
+12   Secano     PDSI_Secano_Floracion_Cuajado      PPT_Secano_Panhidro_SepAgo   0.9438280
+13   Secano    PDSI_Secano_Iniciacion_Febrero              PDSI_Secano_Reposo   0.9903940
+14   Secano            PDSI_Secano_Maduracion         PDSI_Secano_Recarga_SON   0.9811943
+15   Secano              PET_Secano_Brotacion           TMAX_Secano_Brotacion   0.8614507
+16   Secano              PET_Secano_Brotacion            VPD_Secano_Brotacion   0.9721744
+17   Secano                PET_Secano_Engorde              VPD_Secano_Engorde   0.8799533
+18   Secano      PET_Secano_Floracion_Cuajado    PPT_Secano_Floracion_Cuajado  -0.8029789
+19   Secano      PET_Secano_Floracion_Cuajado   TMAX_Secano_Floracion_Cuajado   0.9293905
+20   Secano      PET_Secano_Floracion_Cuajado    VPD_Secano_Floracion_Cuajado   0.9610161
+21   Secano     PET_Secano_Iniciacion_Febrero               PET_Secano_Reposo   0.8918491
+22   Secano     PET_Secano_Iniciacion_Febrero   PPT_Secano_Iniciacion_Febrero  -0.8122960
+23   Secano     PET_Secano_Iniciacion_Febrero   VPD_Secano_Iniciacion_Febrero   0.9668904
+24   Secano     PET_Secano_Iniciacion_Febrero               VPD_Secano_Reposo   0.8520176
+25   Secano             PET_Secano_Maduracion          PET_Secano_Recarga_SON   0.8819475
+26   Secano             PET_Secano_Maduracion          TMAX_Secano_Maduracion   0.8905032
+27   Secano             PET_Secano_Maduracion         TMAX_Secano_Recarga_SON   0.8763615
+28   Secano             PET_Secano_Maduracion           VPD_Secano_Maduracion   0.9834027
+29   Secano             PET_Secano_Maduracion          VPD_Secano_Recarga_SON   0.8554045
+30   Secano            PET_Secano_Recarga_SON          TMAX_Secano_Maduracion   0.8044724
+31   Secano            PET_Secano_Recarga_SON         TMAX_Secano_Recarga_SON   0.9075155
+32   Secano            PET_Secano_Recarga_SON           VPD_Secano_Maduracion   0.9088979
+33   Secano            PET_Secano_Recarga_SON          VPD_Secano_Recarga_SON   0.9891536
+34   Secano            PET_Secano_Recoleccion          VPD_Secano_Recoleccion   0.9304077
+35   Secano                 PET_Secano_Reposo               PPT_Secano_Reposo  -0.8549215
+36   Secano                 PET_Secano_Reposo   VPD_Secano_Iniciacion_Febrero   0.8770803
+37   Secano                 PET_Secano_Reposo               VPD_Secano_Reposo   0.9565879
+38   Secano     PPT_Secano_Iniciacion_Febrero               PPT_Secano_Reposo   0.9106813
+39   Secano     PPT_Secano_Iniciacion_Febrero   VPD_Secano_Iniciacion_Febrero  -0.8169713
+40   Secano             PPT_Secano_Maduracion          PPT_Secano_Recarga_SON   0.9638425
+41   Secano                 PPT_Secano_Reposo   VPD_Secano_Iniciacion_Febrero  -0.8358385
+42   Secano                 PPT_Secano_Reposo               VPD_Secano_Reposo  -0.9084545
+43   Secano                 PPT_Secano_Reposo            WSPEED_Secano_Reposo   0.8201378
+44   Secano             TMAX_Secano_Brotacion            VPD_Secano_Brotacion   0.8949020
+45   Secano               TMAX_Secano_Engorde              VPD_Secano_Engorde   0.9082698
+46   Secano     TMAX_Secano_Floracion_Cuajado   TMIN_Secano_Floracion_Cuajado   0.8860833
+47   Secano     TMAX_Secano_Floracion_Cuajado    VPD_Secano_Floracion_Cuajado   0.9773711
+48   Secano    TMAX_Secano_Iniciacion_Febrero              TMAX_Secano_Reposo   0.8752799
+49   Secano            TMAX_Secano_Maduracion         TMAX_Secano_Recarga_SON   0.9397511
+50   Secano            TMAX_Secano_Maduracion           VPD_Secano_Maduracion   0.9093856
+51   Secano           TMAX_Secano_Recarga_SON           VPD_Secano_Maduracion   0.8991401
+52   Secano           TMAX_Secano_Recarga_SON          VPD_Secano_Recarga_SON   0.9108656
+53   Secano           TMAX_Secano_Recoleccion          VPD_Secano_Recoleccion   0.8535288
+54   Secano     TMIN_Secano_Floracion_Cuajado    VPD_Secano_Floracion_Cuajado   0.8098708
+55   Secano    TMIN_Secano_Iniciacion_Febrero              TMIN_Secano_Reposo   0.8774880
+56   Secano            TMIN_Secano_Maduracion         TMIN_Secano_Recarga_SON   0.9628888
+57   Secano     VPD_Secano_Iniciacion_Febrero               VPD_Secano_Reposo   0.9016900
+58   Secano             VPD_Secano_Maduracion          VPD_Secano_Recarga_SON   0.8947427
+59   Secano  WSPEED_Secano_Iniciacion_Febrero            WSPEED_Secano_Reposo   0.8633665
+60   Secano          WSPEED_Secano_Maduracion       WSPEED_Secano_Recarga_SON   0.9565378
+61  Regadio                EVI_Regadio_Reposo             NDVI_Regadio_Reposo   0.9305882
+62  Regadio            PDSI_Regadio_Brotacion            PDSI_Regadio_Engorde   0.9300818
+63  Regadio            PDSI_Regadio_Brotacion  PDSI_Regadio_Floracion_Cuajado   0.9403750
+64  Regadio            PDSI_Regadio_Brotacion PDSI_Regadio_Iniciacion_Febrero   0.9221049
+65  Regadio            PDSI_Regadio_Brotacion        PDSI_Regadio_Recarga_SON   0.8069645
+66  Regadio            PDSI_Regadio_Brotacion             PDSI_Regadio_Reposo   0.9040764
+67  Regadio            PDSI_Regadio_Brotacion     PPT_Regadio_Panhidro_SepAgo   0.9086648
+68  Regadio              PDSI_Regadio_Engorde  PDSI_Regadio_Floracion_Cuajado   0.9953122
+69  Regadio              PDSI_Regadio_Engorde        PDSI_Regadio_Recarga_SON   0.8889893
+70  Regadio              PDSI_Regadio_Engorde     PPT_Regadio_Panhidro_SepAgo   0.9304033
+71  Regadio    PDSI_Regadio_Floracion_Cuajado        PDSI_Regadio_Recarga_SON   0.8699365
+72  Regadio    PDSI_Regadio_Floracion_Cuajado     PPT_Regadio_Panhidro_SepAgo   0.9398086
+73  Regadio   PDSI_Regadio_Iniciacion_Febrero             PDSI_Regadio_Reposo   0.9897017
+74  Regadio   PDSI_Regadio_Iniciacion_Febrero     PPT_Regadio_Panhidro_SepAgo   0.8008664
+75  Regadio           PDSI_Regadio_Maduracion        PDSI_Regadio_Recarga_SON   0.9798078
+76  Regadio             PET_Regadio_Brotacion          TMAX_Regadio_Brotacion   0.8626304
+77  Regadio             PET_Regadio_Brotacion           VPD_Regadio_Brotacion   0.9707669
+78  Regadio               PET_Regadio_Engorde             VPD_Regadio_Engorde   0.8708286
+79  Regadio     PET_Regadio_Floracion_Cuajado   PPT_Regadio_Floracion_Cuajado  -0.8034329
+80  Regadio     PET_Regadio_Floracion_Cuajado  TMAX_Regadio_Floracion_Cuajado   0.9238101
+81  Regadio     PET_Regadio_Floracion_Cuajado   VPD_Regadio_Floracion_Cuajado   0.9592363
+82  Regadio    PET_Regadio_Iniciacion_Febrero              PET_Regadio_Reposo   0.8860341
+83  Regadio    PET_Regadio_Iniciacion_Febrero  PPT_Regadio_Iniciacion_Febrero  -0.8180717
+84  Regadio    PET_Regadio_Iniciacion_Febrero              PPT_Regadio_Reposo  -0.8087239
+85  Regadio    PET_Regadio_Iniciacion_Febrero  VPD_Regadio_Iniciacion_Febrero   0.9663064
+86  Regadio    PET_Regadio_Iniciacion_Febrero              VPD_Regadio_Reposo   0.8499222
+87  Regadio            PET_Regadio_Maduracion         PET_Regadio_Recarga_SON   0.8795812
+88  Regadio            PET_Regadio_Maduracion         TMAX_Regadio_Maduracion   0.8895557
+89  Regadio            PET_Regadio_Maduracion        TMAX_Regadio_Recarga_SON   0.8721837
+90  Regadio            PET_Regadio_Maduracion          VPD_Regadio_Maduracion   0.9832244
+91  Regadio            PET_Regadio_Maduracion         VPD_Regadio_Recarga_SON   0.8511018
+92  Regadio           PET_Regadio_Recarga_SON         TMAX_Regadio_Maduracion   0.8040438
+93  Regadio           PET_Regadio_Recarga_SON        TMAX_Regadio_Recarga_SON   0.9040521
+94  Regadio           PET_Regadio_Recarga_SON          VPD_Regadio_Maduracion   0.9077525
+95  Regadio           PET_Regadio_Recarga_SON         VPD_Regadio_Recarga_SON   0.9881243
+96  Regadio           PET_Regadio_Recoleccion         VPD_Regadio_Recoleccion   0.9252321
+97  Regadio                PET_Regadio_Reposo              PPT_Regadio_Reposo  -0.8527474
+98  Regadio                PET_Regadio_Reposo  VPD_Regadio_Iniciacion_Febrero   0.8666334
+99  Regadio                PET_Regadio_Reposo              VPD_Regadio_Reposo   0.9531093
+100 Regadio    PPT_Regadio_Iniciacion_Febrero              PPT_Regadio_Reposo   0.9169283
+101 Regadio    PPT_Regadio_Iniciacion_Febrero  VPD_Regadio_Iniciacion_Febrero  -0.8170393
+102 Regadio            PPT_Regadio_Maduracion         PPT_Regadio_Recarga_SON   0.9635495
+103 Regadio                PPT_Regadio_Reposo  VPD_Regadio_Iniciacion_Febrero  -0.8407662
+104 Regadio                PPT_Regadio_Reposo              VPD_Regadio_Reposo  -0.9047429
+105 Regadio                PPT_Regadio_Reposo           WSPEED_Regadio_Reposo   0.8087617
+106 Regadio            TMAX_Regadio_Brotacion           VPD_Regadio_Brotacion   0.9002419
+107 Regadio              TMAX_Regadio_Engorde             VPD_Regadio_Engorde   0.9060553
+108 Regadio    TMAX_Regadio_Floracion_Cuajado  TMIN_Regadio_Floracion_Cuajado   0.8854329
+109 Regadio    TMAX_Regadio_Floracion_Cuajado   VPD_Regadio_Floracion_Cuajado   0.9767248
+110 Regadio   TMAX_Regadio_Iniciacion_Febrero             TMAX_Regadio_Reposo   0.8672671
+111 Regadio           TMAX_Regadio_Maduracion        TMAX_Regadio_Recarga_SON   0.9408486
+112 Regadio           TMAX_Regadio_Maduracion          VPD_Regadio_Maduracion   0.9096390
+113 Regadio          TMAX_Regadio_Recarga_SON          VPD_Regadio_Maduracion   0.8979063
+114 Regadio          TMAX_Regadio_Recarga_SON         VPD_Regadio_Recarga_SON   0.9096429
+115 Regadio          TMAX_Regadio_Recoleccion         VPD_Regadio_Recoleccion   0.8522911
+116 Regadio    TMIN_Regadio_Floracion_Cuajado   VPD_Regadio_Floracion_Cuajado   0.8078639
+117 Regadio   TMIN_Regadio_Iniciacion_Febrero             TMIN_Regadio_Reposo   0.8761756
+118 Regadio           TMIN_Regadio_Maduracion        TMIN_Regadio_Recarga_SON   0.9649008
+119 Regadio    VPD_Regadio_Iniciacion_Febrero              VPD_Regadio_Reposo   0.8982094
+120 Regadio            VPD_Regadio_Maduracion         VPD_Regadio_Recarga_SON   0.8927394
+121 Regadio WSPEED_Regadio_Iniciacion_Febrero           WSPEED_Regadio_Reposo   0.8598032
+122 Regadio         WSPEED_Regadio_Maduracion      WSPEED_Regadio_Recarga_SON   0.9626124
+> preseleccionar_variables <- function(df, respuesta, sistema, top_n = 10) {
++   
++   patron <- paste0("_", sistema, "_")
++   vars <- names(df)[grepl(patron, names(df))]
++   
++   out <- data.frame(
++     predictor = vars,
++     r = NA_real_,
++     stringsAsFactors = FALSE
++   )
++   
++   for (i in seq_along(vars)) {
++     v <- vars[i]
++     ok <- complete.cases(df[[respuesta]], df[[v]])
++     if (sum(ok) >= 10) {
++       out$r[i] <- cor(df[[respuesta]][ok], df[[v]][ok])
++     }
++   }
++   
++   out$abs_r <- abs(out$r)
++   out <- out[!is.na(out$r), ]
++   out <- out[order(-out$abs_r), ]
++   
++   head(out, top_n)
++ }
+> pre_secano <- preseleccionar_variables(datos_modelo, "Qha_secano", "Secano", 12)
+> pre_riego  <- preseleccionar_variables(datos_modelo, "Qha_riego", "Regadio", 12)
+> write.csv(pre_secano, file.path(out_dir, "08_preseleccion_secano.csv"), row.names = FALSE)
+> write.csv(pre_riego, file.path(out_dir, "08_preseleccion_regadio.csv"), row.names = FALSE)
+> print(pre_secano)
+                         predictor          r     abs_r
+24      PPT_Secano_Panhidro_SepAgo  0.7868709 0.7868709
+5    PDSI_Secano_Floracion_Cuajado  0.7598794 0.7598794
+4              PDSI_Secano_Engorde  0.7471670 0.7471670
+8          PDSI_Secano_Recarga_SON  0.6967640 0.6967640
+13    PET_Secano_Floracion_Cuajado -0.6764425 0.6764425
+3            PDSI_Secano_Brotacion  0.6512027 0.6512027
+46    VPD_Secano_Floracion_Cuajado -0.6427676 0.6427676
+11            PET_Secano_Brotacion -0.6317651 0.6317651
+7           PDSI_Secano_Maduracion  0.6304700 0.6304700
+44            VPD_Secano_Brotacion -0.6213657 0.6213657
+54 WSPEED_Secano_Floracion_Cuajado -0.5904905 0.5904905
+1                EVI_Secano_Reposo  0.5527584 0.5527584
+> print(pre_riego)
+                        predictor          r     abs_r
+24    PPT_Regadio_Panhidro_SepAgo  0.6877909 0.6877909
+1              EVI_Regadio_Reposo  0.6105419 0.6105419
+5  PDSI_Regadio_Floracion_Cuajado  0.5967072 0.5967072
+4            PDSI_Regadio_Engorde  0.5870151 0.5870151
+11          PET_Regadio_Brotacion -0.5816150 0.5816150
+3          PDSI_Regadio_Brotacion  0.5450845 0.5450845
+51             VPD_Regadio_Reposo -0.5365842 0.5365842
+44          VPD_Regadio_Brotacion -0.5291228 0.5291228
+53         WSPEED_Regadio_Engorde -0.5124568 0.5124568
+19          PPT_Regadio_Brotacion  0.4787655 0.4787655
+47 VPD_Regadio_Iniciacion_Febrero -0.4778837 0.4778837
+18             PET_Regadio_Reposo -0.4618437 0.4618437
+> hacer_modelo <- function(df, respuesta, sistema, preseleccion) {
++   
++   vars <- preseleccion$predictor
++   
++   df_mod <- df[, c("year", respuesta, vars)]
++   df_mod <- df_mod[complete.cases(df_mod), ]
++   
++   if (nrow(df_mod) < 12) {
++     stop("Muy pocos datos completos para: ", respuesta)
++   }
++   
++   formula_full <- as.formula(
++     paste(respuesta, "~", paste(vars, collapse = " + "))
++   )
++   
++   mod_full <- lm(formula_full, data = df_mod)
++   mod_step <- step(mod_full, direction = "both", trace = FALSE)
++   
++   pred <- predict(mod_step)
++   obs <- df_mod[[respuesta]]
++   
++   metricas <- data.frame(
++     modelo = paste0(respuesta, "_", sistema),
++     n = nrow(df_mod),
++     R2 = summary(mod_step)$r.squared,
++     R2_ajustado = summary(mod_step)$adj.r.squared,
++     RMSE = sqrt(mean((obs - pred)^2)),
++     MAE = mean(abs(obs - pred)),
++     AIC = AIC(mod_step),
++     formula = paste(deparse(formula(mod_step)), collapse = " "),
++     stringsAsFactors = FALSE
++   )
++   
++   list(
++     modelo = mod_step,
++     datos = df_mod,
++     metricas = metricas,
++     predicho = pred
++   )
++ }
+> modelo_secano <- hacer_modelo(datos_modelo, "Qha_secano", "Secano", pre_secano)
+> modelo_riego  <- hacer_modelo(datos_modelo, "Qha_riego", "Regadio", pre_riego)
+> metricas <- rbind(modelo_secano$metricas, modelo_riego$metricas)
+> write.csv(metricas, file.path(out_dir, "09_metricas_modelos.csv"), row.names = FALSE)
+> writeLines(
++   capture.output(summary(modelo_secano$modelo)),
++   file.path(out_dir, "10_summary_modelo_secano.txt")
++ )
+> writeLines(
++   capture.output(summary(modelo_riego$modelo)),
++   file.path(out_dir, "11_summary_modelo_regadio.txt")
++ )
+> print(metricas)
+             modelo  n        R2 R2_ajustado     RMSE      MAE      AIC
+1 Qha_secano_Secano 20 0.8433995   0.7711224 4.800232 3.869723 135.5041
+2 Qha_riego_Regadio 20 0.6628987   0.5730050 8.933833 6.529183 156.3514
+                                                                                                                                                                              formula
+1 Qha_secano ~ PPT_Secano_Panhidro_SepAgo + PDSI_Secano_Engorde +      PDSI_Secano_Recarga_SON + PET_Secano_Brotacion + PDSI_Secano_Maduracion +      WSPEED_Secano_Floracion_Cuajado
+2                                                        Qha_riego ~ PPT_Regadio_Panhidro_SepAgo + PDSI_Regadio_Engorde +      PPT_Regadio_Brotacion + VPD_Regadio_Iniciacion_Febrero
+> png(file.path(out_dir, "12_secano_observado_predicho.png"),
++     width = 1600, height = 1200, res = 200)
+> plot(
++   modelo_secano$datos$Qha_secano,
++   modelo_secano$predicho,
++   pch = 19,
++   xlab = "Secano observado Q/ha",
++   ylab = "Secano predicho Q/ha",
++   main = "Modelo secano: observado vs predicho"
++ )
+> abline(0, 1, lty = 2)
+> dev.off()
+RStudioGD 
+        2 
+> png(file.path(out_dir, "13_regadio_observado_predicho.png"),
++     width = 1600, height = 1200, res = 200)
+> plot(
++   modelo_riego$datos$Qha_riego,
++   modelo_riego$predicho,
++   pch = 19,
++   xlab = "Regadío observado Q/ha",
++   ylab = "Regadío predicho Q/ha",
++   main = "Modelo regadío: observado vs predicho"
++ )
+> abline(0, 1, lty = 2)
+> dev.off()
+RStudioGD 
+        2 
+> png(file.path(out_dir, "14_evolucion_secano.png"),
++     width = 1800, height = 1200, res = 200)
+> plot(
++   modelo_secano$datos$year,
++   modelo_secano$datos$Qha_secano,
++   type = "l",
++   lwd = 2,
++   xlab = "Año",
++   ylab = "Q/ha",
++   main = "Secano: observado y predicho"
++ )
+> lines(modelo_secano$datos$year, modelo_secano$predicho, lwd = 2, lty = 2)
+> legend("topright", legend = c("Observado", "Predicho"), lty = c(1, 2), lwd = 2)
+> dev.off()
+RStudioGD 
+        2 
+> png(file.path(out_dir, "15_evolucion_regadio.png"),
++     width = 1800, height = 1200, res = 200)
+> plot(
++   modelo_riego$datos$year,
++   modelo_riego$datos$Qha_riego,
++   type = "l",
++   lwd = 2,
++   xlab = "Año",
++   ylab = "Q/ha",
++   main = "Regadío: observado y predicho"
++ )
+> lines(modelo_riego$datos$year, modelo_riego$predicho, lwd = 2, lty = 2)
+> dev.off()
+RStudioGD 
+        2 
+> cat("\nANÁLISIS TERMINADO\n")
+
+ANÁLISIS TERMINADO
+> cat("Resultados guardados en:\n", out_dir, "\n")
+Resultados guardados en:
+ D:/RESULTADOS_MODELO_CLIMA_RENDIMIENTO_JAEN 
