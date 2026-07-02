@@ -1,0 +1,785 @@
+# =========================================================
+# TESIS UAM - JAÉN
+# NUEVO SCRIPT ESTABLE
+# CLIMA + RENDIMIENTOS + PANHIDRO + FASES + STEPWISE
+# 1999-2024
+# =========================================================
+
+rm(list = ls())
+gc()
+
+library(terra)
+library(readxl)
+
+# =========================
+# 1. RUTAS
+# =========================
+
+project_dir <- "D:/Pi Montaner"
+base_dir    <- file.path(project_dir, "VARIABLES")
+
+out_dir <- "D:/RESULTADOS_MODELO_CLIMA_RENDIMIENTO_JAEN"
+tmp_dir <- "C:/terra_tmp_jaen"
+
+dir.create(out_dir, recursive = TRUE, showWarnings = FALSE)
+dir.create(tmp_dir, recursive = TRUE, showWarnings = FALSE)
+
+terraOptions(
+  tempdir = tmp_dir,
+  todisk = TRUE,
+  memfrac = 0.5,
+  progress = 1
+)
+
+excel_rend <- "D:/Pi Montaner/sSuperficie_rendements_Pce_Jaen_1950-2025.xls"
+
+zip_jaen  <- "D:/Pi Montaner/provincia_jaen.zip"
+jaen_dir  <- "D:/Pi Montaner/provincia_jaen"
+
+mask_dir  <- "D:/CAPAS OLIVARES"
+
+dir_ppt    <- file.path(base_dir, "Precipitaciones 2000-2025")
+dir_tmax   <- file.path(base_dir, "TEMPERATURA MAXIMA")
+dir_tmin   <- file.path(base_dir, "TEMPERATURA MINIM")
+dir_pet    <- file.path(base_dir, "Terraclimate PET")
+dir_pdsi   <- file.path(base_dir, "Terraclimate PDSI")
+dir_vpd    <- file.path(base_dir, "VPD")
+dir_wspeed <- file.path(base_dir, "WSPEED")
+
+dir_ndvi <- file.path(base_dir, "NDVI COMPLETO")
+dir_evi  <- file.path(base_dir, "EVIs")
+
+CODE_SECANO  <- 0
+CODE_REGADIO <- 100
+
+YEARS_ANALISIS <- 1999:2024
+YEARS_MASKS <- c(1999, 2003, 2007, 2011, 2018, 2020, 2023, 2026)
+
+# =========================
+# 2. FUNCIONES BÁSICAS
+# =========================
+
+limpiar_num <- function(x) {
+  x <- as.character(x)
+  x <- gsub("\u00A0| ", "", x)
+  x <- gsub("\\.(?=\\d{3}(\\D|$))", "", x, perl = TRUE)
+  x <- gsub(",", ".", x)
+  x <- gsub("[^0-9\\.-]", "", x)
+  suppressWarnings(as.numeric(x))
+}
+
+get_year <- function(path) {
+  x <- basename(path)
+  y <- regmatches(x, regexpr("(19|20)[0-9]{2}", x))
+  suppressWarnings(as.numeric(y))
+}
+
+find_files <- function(path, key = NULL) {
+  if (!dir.exists(path)) {
+    warning("No existe carpeta: ", path)
+    return(character(0))
+  }
+  
+  x <- list.files(
+    path,
+    pattern = "\\.(nc|tif|tiff)$",
+    full.names = TRUE,
+    recursive = TRUE,
+    ignore.case = TRUE
+  )
+  
+  x <- x[!grepl("^\\._|\\.DS_Store", basename(x))]
+  
+  if (!is.null(key)) {
+    y <- x[grepl(tolower(key), tolower(basename(x)))]
+    if (length(y) > 0) x <- y
+  }
+  
+  sort(x)
+}
+
+get_month_from_layer <- function(n_layers, year) {
+  if (n_layers == 12) return(1:12)
+  
+  fechas <- seq.Date(
+    as.Date(paste0(year, "-01-01")),
+    as.Date(paste0(year, "-12-31")),
+    length.out = n_layers
+  )
+  
+  as.numeric(format(fechas, "%m"))
+}
+
+# =========================
+# 3. CARGAR JAÉN
+# =========================
+
+if (!dir.exists(jaen_dir)) dir.create(jaen_dir, recursive = TRUE)
+
+if (file.exists(zip_jaen)) {
+  unzip(zip_jaen, exdir = jaen_dir)
+}
+
+shp_jaen <- list.files(
+  jaen_dir,
+  pattern = "\\.shp$",
+  full.names = TRUE,
+  recursive = TRUE
+)
+
+if (length(shp_jaen) == 0) {
+  stop("No se encuentra shapefile de Jaén.")
+}
+
+jaen <- vect(shp_jaen[1])
+
+cat("Jaén cargado:\n", shp_jaen[1], "\n")
+
+# =========================
+# 4. RENDIMIENTOS
+# =========================
+
+if (!file.exists(excel_rend)) {
+  stop("No se encuentra el Excel de rendimientos: ", excel_rend)
+}
+
+rend_raw <- read_excel(excel_rend, sheet = "rendements OK")
+rend <- data.frame(rend_raw)
+
+rend <- rend[, 1:3]
+names(rend) <- c("year", "Qha_secano", "Qha_riego")
+
+rend$year       <- as.numeric(gsub("[^0-9]", "", as.character(rend$year)))
+rend$Qha_secano <- limpiar_num(rend$Qha_secano)
+rend$Qha_riego  <- limpiar_num(rend$Qha_riego)
+
+rend <- rend[!is.na(rend$year), ]
+rend <- rend[rend$year %in% YEARS_ANALISIS, ]
+rend <- rend[order(rend$year), ]
+
+write.csv(rend, file.path(out_dir, "01_rendimientos_1999_2025.csv"), row.names = FALSE)
+
+print(rend)
+
+# =========================
+# 5. MÁSCARAS OLIVAR
+# =========================
+
+mask_files <- list.files(
+  mask_dir,
+  pattern = "\\.(gpkg|tif|tiff)$",
+  full.names = TRUE,
+  recursive = TRUE,
+  ignore.case = TRUE
+)
+
+mask_files <- mask_files[!grepl("-wal|-shm|copy|\\.DS_Store", mask_files)]
+
+tabla_masks <- data.frame(
+  archivo = basename(mask_files),
+  ruta = mask_files,
+  year_mask = get_year(mask_files),
+  stringsAsFactors = FALSE
+)
+
+tabla_masks <- tabla_masks[!is.na(tabla_masks$year_mask), ]
+tabla_masks <- tabla_masks[tabla_masks$year_mask %in% YEARS_MASKS, ]
+
+if (nrow(tabla_masks) == 0) {
+  stop("No se han detectado máscaras válidas en: ", mask_dir)
+}
+
+tabla_masks$prioridad <- 3
+tabla_masks$prioridad[tabla_masks$year_mask == 2026 &
+                        tabla_masks$archivo == "CAPA OLIVARES 2026.gpkg"] <- 1
+tabla_masks$prioridad[tabla_masks$year_mask == 2026 &
+                        tabla_masks$archivo == "OLIVARES2026.gpkg"] <- 2
+
+tabla_masks <- tabla_masks[order(tabla_masks$year_mask, tabla_masks$prioridad), ]
+
+tabla_final <- data.frame()
+
+for (y in unique(tabla_masks$year_mask)) {
+  sub <- tabla_masks[tabla_masks$year_mask == y, ]
+  tabla_final <- rbind(tabla_final, sub[1, ])
+}
+
+tabla_masks <- tabla_final[, c("archivo", "ruta", "year_mask")]
+
+write.csv(tabla_masks, file.path(out_dir, "02_mascaras_usadas.csv"), row.names = FALSE)
+
+print(tabla_masks)
+
+elegir_mascara <- function(year) {
+  disponibles <- tabla_masks[tabla_masks$year_mask <= year, ]
+  if (nrow(disponibles) == 0) return(NA_character_)
+  disponibles$ruta[which.max(disponibles$year_mask)]
+}
+
+# =========================
+# 6. CORREGIR RÁSTER
+# =========================
+
+corregir_raster <- function(r, var) {
+  
+  m <- tryCatch(
+    as.numeric(global(r, "mean", na.rm = TRUE)[1, 1]),
+    error = function(e) NA_real_
+  )
+  
+  if (var %in% c("TMAX", "TMIN") && !is.na(m) && abs(m) > 80) r <- r / 10
+  if (var %in% c("NDVI", "EVI") && !is.na(m) && abs(m) > 2) r <- r / 10000
+  
+  if (var == "VPD" && !is.na(m) && m > 20) r <- r / 100
+  if (var == "VPD" && !is.na(m) && m > 10 && m <= 20) r <- r / 10
+  
+  if (var == "WSPEED" && !is.na(m) && m > 100) r <- r / 100
+  if (var == "WSPEED" && !is.na(m) && m > 30 && m <= 100) r <- r / 10
+  
+  r
+}
+
+# =========================
+# 7. MEDIA ESPACIAL CON MÁSCARA
+# =========================
+
+media_con_mascara <- function(r, mask_path, sistema) {
+  
+  code <- ifelse(sistema == "Secano", CODE_SECANO, CODE_REGADIO)
+  
+  jaen_r <- project(jaen, crs(r))
+  
+  r <- crop(r, jaen_r)
+  r <- mask(r, jaen_r)
+  
+  if (grepl("\\.tif$|\\.tiff$", mask_path, ignore.case = TRUE)) {
+    
+    m <- rast(mask_path)
+    
+    if (!same.crs(m, r)) {
+      m <- project(m, r, method = "near")
+    }
+    
+    if (!compareGeom(r, m, stopOnError = FALSE)) {
+      m <- resample(m, r, method = "near")
+    }
+    
+    m_code <- m == code
+    
+    r_mask <- mask(r, m_code, maskvalues = 0)
+    
+    return(as.numeric(global(r_mask, "mean", na.rm = TRUE)[1, 1]))
+  }
+  
+  if (grepl("\\.gpkg$", mask_path, ignore.case = TRUE)) {
+    
+    shp <- vect(mask_path)
+    shp <- project(shp, crs(r))
+    
+    campos <- names(shp)
+    
+    candidatos <- campos[
+      grepl("riego|regadio|secano|gridcode|codigo|code|valor|value|dn|clase|tipo",
+            tolower(campos))
+    ]
+    
+    if (length(candidatos) == 0) {
+      stop("No encuentro campo de código en: ", basename(mask_path))
+    }
+    
+    campo <- candidatos[1]
+    vals <- limpiar_num(values(shp)[[campo]])
+    
+    shp <- shp[vals == code, ]
+    
+    if (nrow(shp) == 0) return(NA_real_)
+    
+    r2 <- crop(r, shp)
+    r3 <- mask(r2, shp)
+    
+    return(as.numeric(global(r3, "mean", na.rm = TRUE)[1, 1]))
+  }
+  
+  NA_real_
+}
+
+# =========================
+# 8. ARCHIVOS CLIMA / NDVI / EVI
+# =========================
+
+files_list <- list(
+  PPT    = find_files(dir_ppt, "ppt"),
+  TMAX   = find_files(dir_tmax, "tmax"),
+  TMIN   = find_files(dir_tmin, "tmin"),
+  PET    = find_files(dir_pet, "pet"),
+  PDSI   = find_files(dir_pdsi, "pdsi"),
+  VPD    = find_files(dir_vpd, "vpd"),
+  WSPEED = find_files(dir_wspeed, NULL),
+  NDVI   = find_files(dir_ndvi, "ndvi"),
+  EVI    = find_files(dir_evi, "evi")
+)
+
+control <- data.frame(
+  variable = names(files_list),
+  n_files = sapply(files_list, length)
+)
+
+write.csv(control, file.path(out_dir, "03_control_archivos.csv"), row.names = FALSE)
+
+print(control)
+
+# =========================
+# 9. DEFINICIÓN DE PERIODOS
+# =========================
+
+periodos <- list(
+  Reposo             = c(1, 2),
+  Brotacion          = c(3, 4),
+  Floracion_Cuajado  = c(5, 6),
+  Engorde            = c(7, 8, 9),
+  Maduracion         = c(10, 11),
+  Recoleccion        = c(12),
+  Recarga_SON        = c(9, 10, 11),
+  Iniciacion_Febrero = c(2)
+)
+
+agg_var <- c(
+  PPT    = "sum",
+  TMAX   = "mean",
+  TMIN   = "mean",
+  PET    = "sum",
+  PDSI   = "mean",
+  VPD    = "mean",
+  WSPEED = "mean",
+  NDVI   = "mean",
+  EVI    = "mean"
+)
+
+# =========================
+# 10. EXTRAER VARIABLES POR PERIODO
+# =========================
+
+extraer_variable_periodos <- function(files, varname) {
+  
+  out <- list()
+  k <- 1
+  
+  for (f in files) {
+    
+    year <- get_year(f)
+    if (is.na(year) || !(year %in% YEARS_ANALISIS)) next
+    
+    mask_path <- elegir_mascara(year)
+    if (is.na(mask_path)) next
+    
+    cat("Procesando", varname, "|", year, "|", basename(mask_path), "\n")
+    
+    r <- tryCatch(rast(f), error = function(e) NULL)
+    if (is.null(r)) next
+    
+    r <- corregir_raster(r, varname)
+    
+    meses_layer <- get_month_from_layer(nlyr(r), year)
+    
+    for (periodo in names(periodos)) {
+      
+      meses <- periodos[[periodo]]
+      idx <- which(meses_layer %in% meses)
+      
+      if (length(idx) == 0) next
+      
+      rr <- r[[idx]]
+      
+      rr_fase <- tryCatch({
+        if (agg_var[[varname]] == "sum") {
+          app(rr, sum, na.rm = TRUE, cores = 1)
+        } else {
+          app(rr, mean, na.rm = TRUE, cores = 1)
+        }
+      }, error = function(e) NULL)
+      
+      if (is.null(rr_fase)) next
+      
+      for (sistema in c("Secano", "Regadio")) {
+        
+        valor <- tryCatch(
+          media_con_mascara(rr_fase, mask_path, sistema),
+          error = function(e) NA_real_
+        )
+        
+        out[[k]] <- data.frame(
+          year = year,
+          sistema = sistema,
+          variable = varname,
+          periodo = periodo,
+          valor = valor,
+          mascara = basename(mask_path),
+          stringsAsFactors = FALSE
+        )
+        
+        k <- k + 1
+      }
+      
+      rm(rr, rr_fase)
+      gc()
+    }
+    
+    rm(r)
+    gc()
+  }
+  
+  if (length(out) == 0) return(data.frame())
+  do.call(rbind, out)
+}
+
+datos_long <- data.frame()
+
+for (v in names(files_list)) {
+  aux <- extraer_variable_periodos(files_list[[v]], v)
+  datos_long <- rbind(datos_long, aux)
+}
+
+write.csv(datos_long, file.path(out_dir, "04_variables_periodos.csv"), row.names = FALSE)
+
+# =========================
+# 11. PANHIDRO: PPT SEP n-1 - AGO n
+# =========================
+
+extraer_panhidro <- function(files_ppt) {
+  
+  out <- list()
+  k <- 1
+  
+  years <- YEARS_ANALISIS
+  
+  for (y in years) {
+    
+    f_prev <- files_ppt[get_year(files_ppt) == y - 1]
+    f_curr <- files_ppt[get_year(files_ppt) == y]
+    
+    if (length(f_prev) == 0 || length(f_curr) == 0) next
+    
+    mask_path <- elegir_mascara(y)
+    if (is.na(mask_path)) next
+    
+    cat("Procesando PANHIDRO |", y, "|", basename(mask_path), "\n")
+    
+    r_prev <- tryCatch(rast(f_prev[1]), error = function(e) NULL)
+    r_curr <- tryCatch(rast(f_curr[1]), error = function(e) NULL)
+    
+    if (is.null(r_prev) || is.null(r_curr)) next
+    
+    r_prev <- corregir_raster(r_prev, "PPT")
+    r_curr <- corregir_raster(r_curr, "PPT")
+    
+    meses_prev <- get_month_from_layer(nlyr(r_prev), y - 1)
+    meses_curr <- get_month_from_layer(nlyr(r_curr), y)
+    
+    idx_prev <- which(meses_prev %in% 9:12)
+    idx_curr <- which(meses_curr %in% 1:8)
+    
+    if (length(idx_prev) == 0 || length(idx_curr) == 0) next
+    
+    r_hidro <- c(r_prev[[idx_prev]], r_curr[[idx_curr]])
+    
+    pan <- tryCatch(
+      app(r_hidro, sum, na.rm = TRUE, cores = 1),
+      error = function(e) NULL
+    )
+    
+    if (is.null(pan)) next
+    
+    for (sistema in c("Secano", "Regadio")) {
+      
+      valor <- tryCatch(
+        media_con_mascara(pan, mask_path, sistema),
+        error = function(e) NA_real_
+      )
+      
+      out[[k]] <- data.frame(
+        year = y,
+        sistema = sistema,
+        variable = "PPT",
+        periodo = "Panhidro_SepAgo",
+        valor = valor,
+        mascara = basename(mask_path),
+        stringsAsFactors = FALSE
+      )
+      
+      k <- k + 1
+    }
+    
+    rm(r_prev, r_curr, r_hidro, pan)
+    gc()
+  }
+  
+  if (length(out) == 0) return(data.frame())
+  do.call(rbind, out)
+}
+
+datos_panhidro <- extraer_panhidro(files_list$PPT)
+
+write.csv(datos_panhidro, file.path(out_dir, "05_panhidro_sep_ago.csv"), row.names = FALSE)
+
+datos_long <- rbind(datos_long, datos_panhidro)             
+
+# =========================
+# 12. MATRIZ MODELO
+# =========================
+
+datos_long$nombre <- paste(
+  datos_long$variable,
+  datos_long$sistema,
+  datos_long$periodo,
+  sep = "_"
+)
+
+datos_long2 <- aggregate(
+  valor ~ year + nombre,
+  data = datos_long,
+  FUN = mean,
+  na.rm = TRUE
+)
+
+matriz <- reshape(
+  datos_long2,
+  idvar = "year",
+  timevar = "nombre",
+  direction = "wide"
+)
+
+names(matriz) <- gsub("^valor\\.", "", names(matriz))
+
+datos_modelo <- merge(rend, matriz, by = "year", all.x = TRUE)
+datos_modelo <- datos_modelo[order(datos_modelo$year), ]
+
+write.csv(datos_modelo, file.path(out_dir, "06_matriz_modelo.csv"), row.names = FALSE)
+
+# =========================
+# 13. CONTROL COLINEALIDAD
+# =========================
+
+control_colinealidad <- function(df, sistema, respuesta, limite = 0.80) {
+  
+  patron <- paste0("_", sistema, "_")
+  vars <- names(df)[grepl(patron, names(df))]
+  
+  vars <- vars[sapply(vars, function(v) {
+    sum(!is.na(df[[v]])) >= 10
+  })]
+  
+  if (length(vars) < 2) return(data.frame())
+  
+  cor_mat <- cor(df[, vars], use = "pairwise.complete.obs")
+  
+  pares <- data.frame()
+  
+  for (i in 1:(ncol(cor_mat) - 1)) {
+    for (j in (i + 1):ncol(cor_mat)) {
+      
+      r <- cor_mat[i, j]
+      
+      if (!is.na(r) && abs(r) >= limite) {
+        pares <- rbind(
+          pares,
+          data.frame(
+            sistema = sistema,
+            var1 = colnames(cor_mat)[i],
+            var2 = colnames(cor_mat)[j],
+            correlacion = r,
+            stringsAsFactors = FALSE
+          )
+        )
+      }
+    }
+  }
+  
+  pares
+}
+
+col_secano <- control_colinealidad(datos_modelo, "Secano", "Qha_secano")
+col_riego  <- control_colinealidad(datos_modelo, "Regadio", "Qha_riego")
+
+colinealidad <- rbind(col_secano, col_riego)
+
+write.csv(colinealidad, file.path(out_dir, "07_colinealidad_variables.csv"), row.names = FALSE)
+
+print(colinealidad)
+
+# =========================
+# 14. PRESELECCIÓN VARIABLES
+# =========================
+
+preseleccionar_variables <- function(df, respuesta, sistema, top_n = 10) {
+  
+  patron <- paste0("_", sistema, "_")
+  vars <- names(df)[grepl(patron, names(df))]
+  
+  out <- data.frame(
+    predictor = vars,
+    r = NA_real_,
+    stringsAsFactors = FALSE
+  )
+  
+  for (i in seq_along(vars)) {
+    v <- vars[i]
+    ok <- complete.cases(df[[respuesta]], df[[v]])
+    if (sum(ok) >= 10) {
+      out$r[i] <- cor(df[[respuesta]][ok], df[[v]][ok])
+    }
+  }
+  
+  out$abs_r <- abs(out$r)
+  out <- out[!is.na(out$r), ]
+  out <- out[order(-out$abs_r), ]
+  
+  head(out, top_n)
+}
+
+pre_secano <- preseleccionar_variables(datos_modelo, "Qha_secano", "Secano", 12)
+pre_riego  <- preseleccionar_variables(datos_modelo, "Qha_riego", "Regadio", 12)
+
+write.csv(pre_secano, file.path(out_dir, "08_preseleccion_secano.csv"), row.names = FALSE)
+write.csv(pre_riego, file.path(out_dir, "08_preseleccion_regadio.csv"), row.names = FALSE)
+
+print(pre_secano)
+print(pre_riego)
+
+# =========================
+# 15. MODELO STEPWISE
+# =========================
+
+hacer_modelo <- function(df, respuesta, sistema, preseleccion) {
+  
+  vars <- preseleccion$predictor
+  
+  df_mod <- df[, c("year", respuesta, vars)]
+  df_mod <- df_mod[complete.cases(df_mod), ]
+  
+  if (nrow(df_mod) < 12) {
+    stop("Muy pocos datos completos para: ", respuesta)
+  }
+  
+  formula_full <- as.formula(
+    paste(respuesta, "~", paste(vars, collapse = " + "))
+  )
+  
+  mod_full <- lm(formula_full, data = df_mod)
+  mod_step <- step(mod_full, direction = "both", trace = FALSE)
+  
+  pred <- predict(mod_step)
+  obs <- df_mod[[respuesta]]
+  
+  metricas <- data.frame(
+    modelo = paste0(respuesta, "_", sistema),
+    n = nrow(df_mod),
+    R2 = summary(mod_step)$r.squared,
+    R2_ajustado = summary(mod_step)$adj.r.squared,
+    RMSE = sqrt(mean((obs - pred)^2)),
+    MAE = mean(abs(obs - pred)),
+    AIC = AIC(mod_step),
+    formula = paste(deparse(formula(mod_step)), collapse = " "),
+    stringsAsFactors = FALSE
+  )
+  
+  list(
+    modelo = mod_step,
+    datos = df_mod,
+    metricas = metricas,
+    predicho = pred
+  )
+}
+
+modelo_secano <- hacer_modelo(datos_modelo, "Qha_secano", "Secano", pre_secano)
+modelo_riego  <- hacer_modelo(datos_modelo, "Qha_riego", "Regadio", pre_riego)
+
+metricas <- rbind(modelo_secano$metricas, modelo_riego$metricas)
+
+write.csv(metricas, file.path(out_dir, "09_metricas_modelos.csv"), row.names = FALSE)
+
+writeLines(
+  capture.output(summary(modelo_secano$modelo)),
+  file.path(out_dir, "10_summary_modelo_secano.txt")
+)
+
+writeLines(
+  capture.output(summary(modelo_riego$modelo)),
+  file.path(out_dir, "11_summary_modelo_regadio.txt")
+)
+
+print(metricas)
+
+# =========================
+# 16. GRÁFICOS BASE
+# =========================
+
+png(file.path(out_dir, "12_secano_observado_predicho.png"),
+    width = 1600, height = 1200, res = 200)
+
+plot(
+  modelo_secano$datos$Qha_secano,
+  modelo_secano$predicho,
+  pch = 19,
+  xlab = "Secano observado Q/ha",
+  ylab = "Secano predicho Q/ha",
+  main = "Modelo secano: observado vs predicho"
+)
+abline(0, 1, lty = 2)
+
+dev.off()
+
+png(file.path(out_dir, "13_regadio_observado_predicho.png"),
+    width = 1600, height = 1200, res = 200)
+
+plot(
+  modelo_riego$datos$Qha_riego,
+  modelo_riego$predicho,
+  pch = 19,
+  xlab = "Regadío observado Q/ha",
+  ylab = "Regadío predicho Q/ha",
+  main = "Modelo regadío: observado vs predicho"
+)
+abline(0, 1, lty = 2)
+
+dev.off()
+
+png(file.path(out_dir, "14_evolucion_secano.png"),
+    width = 1800, height = 1200, res = 200)
+
+plot(
+  modelo_secano$datos$year,
+  modelo_secano$datos$Qha_secano,
+  type = "l",
+  lwd = 2,
+  xlab = "Año",
+  ylab = "Q/ha",
+  main = "Secano: observado y predicho"
+)
+lines(modelo_secano$datos$year, modelo_secano$predicho, lwd = 2, lty = 2)
+legend("topright", legend = c("Observado", "Predicho"), lty = c(1, 2), lwd = 2)
+
+dev.off()
+
+png(file.path(out_dir, "15_evolucion_regadio.png"),
+    width = 1800, height = 1200, res = 200)
+
+plot(
+  modelo_riego$datos$year,
+  modelo_riego$datos$Qha_riego,
+  type = "l",
+  lwd = 2,
+  xlab = "Año",
+  ylab = "Q/ha",
+  main = "Regadío: observado y predicho"
+)
+lines(modelo_riego$datos$year, modelo_riego$predicho, lwd = 2, lty = 2)
+legend("topright", legend = c("Observado", "Predicho"), lty = c(1, 2), lwd = 2)
+
+dev.off()
+
+# =========================
+# 17. FIN
+# =========================
+
+cat("\nANÁLISIS TERMINADO\n")
+cat("Resultados guardados en:\n", out_dir, "\n")
