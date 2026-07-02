@@ -1,0 +1,210 @@
+
+# =========================================================
+# FIGURAS LIMPIAS DE COLINEALIDAD
+# Heatmap + red de variables preseleccionadas
+# =========================================================
+
+install.packages(c("corrplot", "RColorBrewer", "igraph"))
+
+library(corrplot)
+library(RColorBrewer)
+library(igraph)
+
+acortar_nombre <- function(x) {
+  x <- gsub("_Secano_|_Regadio_", "_", x)
+  x <- gsub("Floracion_Cuajado", "Flor-Cuaj", x)
+  x <- gsub("Iniciacion_Febrero", "Ini-Feb", x)
+  x <- gsub("Panhidro_SepAgo", "Panhidro", x)
+  x <- gsub("Recarga_SON", "Recarga", x)
+  x <- gsub("Brotacion", "Brot", x)
+  x <- gsub("Maduracion", "Mad", x)
+  x <- gsub("Recoleccion", "Recol", x)
+  x <- gsub("_", " ", x)
+  x
+}
+
+hacer_heatmap_limpio <- function(df, vars, sistema) {
+  
+  vars <- vars[vars %in% names(df)]
+  
+  M <- cor(df[, vars], use = "pairwise.complete.obs")
+  colnames(M) <- acortar_nombre(colnames(M))
+  rownames(M) <- acortar_nombre(rownames(M))
+  
+  png(
+    file.path(out_dir, paste0("16_heatmap_colinealidad_", sistema, "_limpio.png")),
+    width = 2200,
+    height = 2000,
+    res = 300
+  )
+  
+  corrplot(
+    M,
+    method = "color",
+    type = "upper",
+    order = "hclust",
+    col = colorRampPalette(c("#2C7BB6", "white", "#D7191C"))(200),
+    tl.col = "black",
+    tl.cex = 0.75,
+    tl.srt = 45,
+    cl.cex = 0.8,
+    addCoef.col = "black",
+    number.cex = 0.55,
+    diag = FALSE,
+    mar = c(0, 0, 2, 0),
+    title = paste("Colinealidad -", sistema)
+  )
+  
+  dev.off()
+}
+
+hacer_red_colinealidad <- function(col_tabla, sistema, limite = 0.80) {
+  
+  sub <- col_tabla[col_tabla$sistema == sistema, ]
+  sub <- sub[abs(sub$correlacion) >= limite, ]
+  
+  if (nrow(sub) == 0) return(NULL)
+  
+  sub$var1_short <- acortar_nombre(sub$var1)
+  sub$var2_short <- acortar_nombre(sub$var2)
+  sub$abs_cor <- abs(sub$correlacion)
+  
+  g <- graph_from_data_frame(
+    sub[, c("var1_short", "var2_short", "abs_cor")],
+    directed = FALSE
+  )
+  
+  png(
+    file.path(out_dir, paste0("17_red_colinealidad_", sistema, "_limpia.png")),
+    width = 2200,
+    height = 1800,
+    res = 300
+  )
+  
+  plot(
+    g,
+    layout = layout_with_fr(g),
+    vertex.size = 18,
+    vertex.color = "#F2F2F2",
+    vertex.frame.color = "#555555",
+    vertex.label.color = "black",
+    vertex.label.cex = 0.75,
+    edge.width = E(g)$abs_cor * 4,
+    edge.color = "#5E81AC",
+    main = paste("Red de colinealidad -", sistema, "|r| ≥", limite)
+  )
+  
+  dev.off()
+}
+
+vars_secano <- pre_secano$predictor
+vars_riego  <- pre_riego$predictor
+
+hacer_heatmap_limpio(datos_modelo, vars_secano, "Secano")
+hacer_heatmap_limpio(datos_modelo, vars_riego, "Regadio")
+
+hacer_red_colinealidad(colinealidad, "Secano", limite = 0.80)
+hacer_red_colinealidad(colinealidad, "Regadio", limite = 0.80)
+
+
+
+
+
+
+
+
+
+
+# =========================================================
+# RED DE COLINEALIDAD MEJORADA
+# =========================================================
+
+library(igraph)
+
+tipo_variable <- function(x) {
+  ifelse(grepl("^PPT", x), "PPT",
+         ifelse(grepl("^PDSI", x), "PDSI",
+                ifelse(grepl("^PET", x), "PET",
+                       ifelse(grepl("^VPD", x), "VPD",
+                              ifelse(grepl("^TMAX|^TMIN", x), "Temp",
+                                     ifelse(grepl("^NDVI|^EVI", x), "VI",
+                                            ifelse(grepl("^WSPEED", x), "Wind", "Other")))))))
+}
+
+hacer_red_colinealidad_mejorada <- function(col_tabla, sistema, limite = 0.90, top_n = 25) {
+  
+  sub <- col_tabla[col_tabla$sistema == sistema, ]
+  sub$abs_cor <- abs(sub$correlacion)
+  sub <- sub[sub$abs_cor >= limite, ]
+  sub <- sub[order(-sub$abs_cor), ]
+  sub <- head(sub, top_n)
+  
+  if (nrow(sub) == 0) return(NULL)
+  
+  sub$var1_short <- acortar_nombre(sub$var1)
+  sub$var2_short <- acortar_nombre(sub$var2)
+  
+  g <- graph_from_data_frame(
+    sub[, c("var1_short", "var2_short", "abs_cor")],
+    directed = FALSE
+  )
+  
+  tipos <- tipo_variable(V(g)$name)
+  
+  cols <- c(
+    PPT = "#4E79A7",
+    PDSI = "#59A14F",
+    PET = "#F28E2B",
+    VPD = "#E15759",
+    Temp = "#B07AA1",
+    VI = "#76B7B2",
+    Wind = "#9C755F",
+    Other = "#BAB0AC"
+  )
+  
+  V(g)$color <- cols[tipos]
+  V(g)$frame.color <- "white"
+  V(g)$label.color <- "black"
+  V(g)$size <- 18
+  
+  E(g)$width <- 1 + E(g)$abs_cor * 4
+  E(g)$color <- "#666666AA"
+  
+  set.seed(123)
+  lay <- layout_with_graphopt(g, niter = 1000)
+  
+  png(
+    file.path(out_dir, paste0("18_red_colinealidad_", sistema, "_paper.png")),
+    width = 2400,
+    height = 1800,
+    res = 300
+  )
+  
+  par(mar = c(1, 1, 4, 1))
+  
+  plot(
+    g,
+    layout = lay,
+    vertex.label.cex = 0.7,
+    vertex.label.family = "sans",
+    vertex.label.dist = 0.7,
+    vertex.label.degree = -pi/4,
+    main = paste("Colinealidad entre variables -", sistema, "(|r| ≥", limite, ")")
+  )
+  
+  legend(
+    "bottomleft",
+    legend = names(cols),
+    col = cols,
+    pch = 19,
+    pt.cex = 1.5,
+    bty = "n",
+    cex = 0.75,
+    ncol = 2
+  )
+  
+  dev.off()
+}
+
+hacer_red_colinealidad_mejorada(colinealidad, "Secano", limite = 0.90, top_n = 25)
+hacer_red_colinealidad_mejorada(colinealidad, "Regadio", limite = 0.90, top_n = 25)
